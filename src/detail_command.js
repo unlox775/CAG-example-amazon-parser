@@ -29,7 +29,7 @@ async function resolveAsinFromSessionIndex({ sessionId, index }) {
   return { asin: r.asin, url: r.url || canonicalDpUrlFromAsin(r.asin) };
 }
 
-async function runDetail({ asin, url, sessionId, index, images = 3, proxyMode, downloadImages = true, json = false }) {
+async function runDetail({ asin, url, sessionId, index, images = 3, proxyMode, downloadImages = true, json = false, agent = false }) {
   let resolvedAsin = String(asin || "").trim();
   let resolvedUrl = String(url || "").trim();
   const baseProxyMode = proxyMode || detectDefaultProxyMode();
@@ -98,7 +98,7 @@ async function runDetail({ asin, url, sessionId, index, images = 3, proxyMode, d
 
   const finalValidation = validateDetailParsed({ parsed, cachedHtmlPath });
   if (!finalValidation.ok) {
-    printDetailCag({ errors: finalValidation.errors, parsed, cachedHtmlPath });
+    printDetailCag({ errors: finalValidation.errors, parsed, cachedHtmlPath, agent });
     if (tried.length) {
       console.error("");
       console.error("Tried fetch strategies:");

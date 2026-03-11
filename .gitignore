@@ -8,3 +8,4 @@ node_modules/
 # Run artifacts (HTML/JSON/images)
 tmp/
 results/
+codex-final.txt

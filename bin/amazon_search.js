@@ -13,7 +13,11 @@ function printUsage() {
   console.log("  ./bin/amazon_search.js detail --asin <asin> [--json] [--images 3]");
   console.log("  ./bin/amazon_search.js detail --session <session_id> --i <n> [--json] [--images 3]");
   console.log("");
-  console.log("Proxy flags (optional): --direct | --proxy-fallback | --use-proxy | --browser-fallback");
+  console.log("Flags:");
+  console.log("  --agent             Agent mode: on parse failure, emit full CAG gate payload for");
+  console.log("                      an AI agent to act on (fix parser, rerun). Without this flag,");
+  console.log("                      failures print a human-friendly summary instead.");
+  console.log("  Proxy (optional):   --direct | --proxy-fallback | --use-proxy | --browser-fallback");
 }
 
 function parseArgs(argv) {
@@ -29,6 +33,7 @@ function parseArgs(argv) {
     json: false,
     downloadImages: true,
     proxyMode: null,
+    agent: false,
     help: false,
   };
 
@@ -49,6 +54,7 @@ function parseArgs(argv) {
     if (a === "--help" || a === "-h") { out.help = true; continue; }
     if (a === "--json") { out.json = true; continue; }
     if (a === "--no-images") { out.downloadImages = false; continue; }
+    if (a === "--agent") { out.agent = true; continue; }
     if (a === "--direct") { out.proxyMode = "direct"; continue; }
     if (a === "--proxy-fallback") { out.proxyMode = "proxy-fallback"; continue; }
     if (a === "--use-proxy") { out.proxyMode = "use-proxy"; continue; }
@@ -103,6 +109,7 @@ async function main() {
       proxyMode: args.proxyMode,
       downloadImages: args.downloadImages,
       json: args.json,
+      agent: args.agent,
     });
     if (!args.json) {
       printSearchResults({
@@ -128,6 +135,7 @@ async function main() {
       proxyMode: args.proxyMode,
       downloadImages: args.downloadImages,
       json: args.json,
+      agent: args.agent,
     });
     if (!args.json) {
       printSearchResults({
@@ -153,6 +161,7 @@ async function main() {
       proxyMode: args.proxyMode,
       downloadImages: args.downloadImages,
       json: args.json,
+      agent: args.agent,
     });
     if (!args.json) {
       printDetail({

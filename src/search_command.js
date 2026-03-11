@@ -12,7 +12,7 @@ const { makeSessionId, saveSession, loadSession } = require("./sessions");
 const { fetchHtmlWithFallback } = require("./fetch_with_fallback");
 const { detectDefaultProxyMode, hasConfiguredProxy } = require("./page_fetch_client");
 
-async function runSearch({ query, page = 1, limit = 10, sessionId = null, proxyMode, downloadImages = true, json = false }) {
+async function runSearch({ query, page = 1, limit = 10, sessionId = null, proxyMode, downloadImages = true, json = false, agent = false }) {
   const q = String(query || "").trim();
   if (!q) throw new Error("search requires a query string");
 
@@ -87,7 +87,7 @@ async function runSearch({ query, page = 1, limit = 10, sessionId = null, proxyM
 
   const finalValidation = validateSearchParsed({ parsed, cachedHtmlPath });
   if (!finalValidation.ok) {
-    printSearchCag({ errors: finalValidation.errors, parsed, cachedHtmlPath });
+    printSearchCag({ errors: finalValidation.errors, parsed, cachedHtmlPath, agent });
     if (tried.length) {
       console.error("");
       console.error("Tried fetch strategies:");
@@ -162,7 +162,7 @@ async function runSearch({ query, page = 1, limit = 10, sessionId = null, proxyM
   return output;
 }
 
-async function runNext({ sessionId, limit = 10, proxyMode, downloadImages = true, json = false }) {
+async function runNext({ sessionId, limit = 10, proxyMode, downloadImages = true, json = false, agent = false }) {
   const session = await loadSession(sessionId);
   session.page = (Number(session.page) || 1) + 1;
   await saveSession(session);
@@ -174,6 +174,7 @@ async function runNext({ sessionId, limit = 10, proxyMode, downloadImages = true
     proxyMode,
     downloadImages,
     json,
+    agent,
   });
 }
 

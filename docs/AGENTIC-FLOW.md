@@ -2,14 +2,25 @@
 
 This document explains exactly where the deterministic flow stops, what the gate emits, what mutation is required, and how to re-enter.
 
+## Dual-Mode Design
+
+The CLI operates in two modes:
+
+- **Human mode** (default): on gate failure, prints what broke and suggests rerunning with `--agent` or `make agent-*`.
+- **Agent mode** (`--agent` flag): on gate failure, emits a full CAG gate payload (cached HTML path, parser hash, mutation target, rerun command) for an AI agent to act on.
+
+This lets the tool work as a standalone CLI *and* as an embeddable, self-healing component inside larger agentic systems.
+
 ## Flow Overview
 
 1. CLI receives a command (`search`, `next`, or `detail`).
 2. Deterministic runner fetches HTML into `tmp/runs/<run_id>/...`.
 3. Deterministic parser converts HTML to structured JSON.
 4. CAG validator checks parser quality.
-5. If validator fails, process exits non-zero with an actionable gate payload.
-6. Agent/human mutates parser code.
+5. If validator fails, process exits non-zero.
+   - **Human mode**: prints a summary and suggests rerunning with an agent.
+   - **Agent mode**: emits a full actionable gate payload.
+6. Agent mutates parser code (or human reruns with `--agent` to delegate).
 7. Same command is rerun.
 8. Gate passes and flow continues.
 
@@ -35,7 +46,7 @@ These modules always execute the same way given the same inputs.
 3. Price extraction did not collapse
 4. Rating/review extraction is coherent
 
-When it fails, the gate prints:
+When it fails in agent mode (`--agent`), the gate prints:
 
 1. Gate purpose and failed criteria
 2. Failed checks with percentages/counts
@@ -45,7 +56,9 @@ When it fails, the gate prints:
 6. Mutation instruction:
    - Edit `src/parse_search_results.js`
 7. Re-entry command:
-   - `./bin/amazon_search.js search "<query>"`
+   - `./bin/amazon_search.js search "<query>" --agent`
+
+In human mode (no `--agent`), it prints the failing criteria and suggests rerunning with `make agent-search` or `--agent`.
 
 ### Gate B: Detail Parser Quality
 
@@ -56,7 +69,7 @@ When it fails, the gate prints:
 2. Image extraction
 3. Price extraction or explicit missing-price classification
 
-When it fails, the gate prints:
+When it fails in agent mode (`--agent`), the gate prints:
 
 1. Gate purpose and failed criteria
 2. Parsed field summary (title/price context)
@@ -65,7 +78,9 @@ When it fails, the gate prints:
 5. Mutation instruction:
    - Edit `src/parse_detail_page.js`
 6. Re-entry command:
-   - `./bin/amazon_search.js detail --asin <asin>`
+   - `./bin/amazon_search.js detail --asin <asin> --agent`
+
+In human mode (no `--agent`), it prints the failing criteria and suggests rerunning with `make agent-detail` or `--agent`.
 
 ## Why This Pattern Matters
 

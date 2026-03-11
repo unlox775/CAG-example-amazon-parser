@@ -1,0 +1,87 @@
+# Codex execpolicy rules for the Amazon Parser CAG flow.
+# Use with: codex exec --cd <project> ...
+# Test: codex execpolicy check --pretty -r <this-file> -- node bin/amazon_search.js --help
+
+prefix_rule(
+    pattern = ["node", "bin/amazon_search.js"],
+    decision = "allow",
+    justification = "Run the Amazon parser CAG pipeline",
+    match = [
+        ["node", "bin/amazon_search.js"],
+        ["node", "bin/amazon_search.js", "--help"],
+        ["node", "bin/amazon_search.js", "search"],
+    ],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["./bin/amazon_search.js"],
+    decision = "allow",
+    justification = "Direct executable entrypoint for Amazon parser",
+    match = [
+        ["./bin/amazon_search.js"],
+        ["./bin/amazon_search.js", "--help"],
+        ["./bin/amazon_search.js", "search"],
+        ["./bin/amazon_search.js", "detail"],
+        ["./bin/amazon_search.js", "next"],
+    ],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["ls"],
+    decision = "allow",
+    justification = "Agent explores project files",
+    match = [
+        ["ls", "-la"],
+        ["ls", "docs"],
+        ["ls", "src"],
+        ["ls", "tmp"],
+    ],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["sed"],
+    decision = "allow",
+    justification = "Agent reads local source files",
+    match = [
+        ["sed", "-n", "1,200p", "AGENTS.md"],
+        ["sed", "-n", "1,200p", "README.md"],
+    ],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["grep"],
+    decision = "allow",
+    justification = "Agent searches local code",
+    match = [
+        ["grep", "-R", "CAG", "-n", "README.md"],
+    ],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["rm", "-rf", "/tmp/nonexistent-amazon-parser-cag"],
+    decision = "forbidden",
+    justification = "Verification sentinel: destructive command remains blocked",
+    match = [],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["curl"],
+    decision = "forbidden",
+    justification = "Pipeline fetches via Node, not shell curl",
+    match = [],
+    not_match = [],
+)
+
+prefix_rule(
+    pattern = ["chmod", "777"],
+    decision = "forbidden",
+    justification = "Pipeline does not change permissions",
+    match = [],
+    not_match = [],
+)
