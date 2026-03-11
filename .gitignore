@@ -1,0 +1,10 @@
+# Split-out staging (do not ship)
+split-out-TODO.md
+
+node_modules/
+.env
+.env.local
+
+# Run artifacts (HTML/JSON/images)
+tmp/
+results/
